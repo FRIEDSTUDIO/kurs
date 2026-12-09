@@ -252,24 +252,32 @@
 
 <script>
 /* ============================================================
-   HIER die Web-App-URL aus Google Apps Script eintragen.
-   Leer lassen = Demo-Modus mit Beispielkursen (es wird nichts verschickt).
+   EINSTELLUNGEN
+   Anmeldungen gehen per FormSubmit an diese Adresse.
    ============================================================ */
-const SCRIPT_URL = '';
+const ZIEL_MAIL = 'info@machmal.studio';
+const MAX_PERSONEN = 6;   // so viele Personen kann man pro Anmeldung auswählen
 
-const DEMO = [
-  { id: 'ZIT', titel: 'Zitrone in Öl', untertitel: '', datum: '', uhrzeit: '', ort: 'Ort wird noch bekannt gegeben', bild: 'bilder/zitrone-in-oel.jpg', preis: 0, plaetze: 12, frei: 0,
+/* ============================================================
+   KURSE – hier pflegen.
+   ausgebucht: true  → Button grau, keine Anmeldung möglich
+   datum leer        → "Alle Plätze vergeben / Neuer Termin folgt"
+   preis: 0          → "Preis folgt"
+   Kursinhalt/Zahlung: eine Zeile pro Punkt (\n trennt)
+   ============================================================ */
+const KURSE = [
+  { id: 'ZIT', titel: 'Zitrone in Öl', untertitel: '', datum: '', uhrzeit: '', ort: '', bild: 'bilder/zitrone-in-oel.jpg', preis: 0, ausgebucht: true,
     beschreibung: 'Alla prima in zwei Stunden: Tonwerte sehen, Flächen setzen, verblenden. Für Einsteiger.',
-    inhalt: 'Tonwerte und Farbtöne richtig sehen\nFlächen statt Linien malen\nNass in nass verblenden\nAlle Materialien inklusive\nDein Bild nimmst du mit nach Hause', zahlung: '' },
-  { id: 'AMM-1222', titel: 'Ammersee Landschaften', untertitel: 'Abstrakte Postkarten in Acryl', datum: 'Di, 22.12.2026', uhrzeit: '19:00 Uhr', ort: 'Utting, genaue Adresse folgt', bild: 'bilder/ammersee-landschaften.jpg', preis: 38, plaetze: 12, frei: 12,
+    inhalt: 'Tonwerte und Farbtöne richtig sehen\nFlächen statt Linien malen\nNass in nass verblenden\nAlle Materialien inklusive\nDein Bild nimmst du mit nach Hause' },
+  { id: 'AMM-1222', titel: 'Ammersee Landschaften', untertitel: 'Abstrakte Postkarten in Acryl', datum: 'Di, 22.12.2026', uhrzeit: '19:00 Uhr', ort: 'Utting, genaue Adresse folgt', bild: 'bilder/ammersee-landschaften.jpg', preis: 38, ausgebucht: false,
     beschreibung: 'Landschaften vom Ammersee, frei und abstrakt im Postkartenformat gemalt.',
-    inhalt: 'Landschaft auf Flächen und Farben reduzieren\nMehrere Postkarten in Acryl malen\nAlle Materialien inklusive\nDeine Karten nimmst du mit nach Hause', zahlung: '' },
-  { id: 'OBJ-0114', titel: 'Objekt in Öl', untertitel: '', datum: 'Do, 14.01.2027', uhrzeit: 'Uhrzeit folgt', ort: 'Ort wird noch bekannt gegeben', bild: 'bilder/objekt-in-oel.jpg', preis: 0, plaetze: 12, frei: 12,
+    inhalt: 'Landschaft auf Flächen und Farben reduzieren\nMehrere Postkarten in Acryl malen\nAlle Materialien inklusive\nDeine Karten nimmst du mit nach Hause' },
+  { id: 'OBJ-0114', titel: 'Objekt in Öl', untertitel: '', datum: 'Do, 14.01.2027', uhrzeit: 'Uhrzeit folgt', ort: 'Ort wird noch bekannt gegeben', bild: 'bilder/objekt-in-oel.jpg', preis: 0, ausgebucht: false,
     beschreibung: 'Ein Alltagsobjekt alla prima in Öl: Tonwerte sehen, Flächen setzen, verblenden. Für Einsteiger.',
-    inhalt: 'Tonwerte und Farbtöne richtig sehen\nFlächen statt Linien malen\nNass in nass verblenden\nAlle Materialien inklusive\nDein Bild nimmst du mit nach Hause', zahlung: '' }
+    inhalt: 'Tonwerte und Farbtöne richtig sehen\nFlächen statt Linien malen\nNass in nass verblenden\nAlle Materialien inklusive\nDein Bild nimmst du mit nach Hause' }
 ];
 
-const ZAHLUNG_DEMO = 'Anmelden: Formular ausfüllen und absenden.\nBuchungsbestätigung: Kommt sofort per E-Mail.\nBezahlen: Vor Kursbeginn schicken wir dir eine E-Mail mit dem Zahlungsangebot. Du zahlst per PayPal-Link, per Überweisung oder bar zu Kursbeginn.\nStornierung: Bis 48 Stunden vor Kursbeginn kostenlos.';
+const ZAHLUNG_STANDARD = 'Anmelden: Formular ausfüllen und absenden.\nBuchungsbestätigung: Kommt sofort per E-Mail.\nBezahlen: Vor Kursbeginn schicken wir dir eine E-Mail mit dem Zahlungsangebot. Du zahlst per PayPal-Link, per Überweisung oder bar zu Kursbeginn.\nStornierung: Bis 48 Stunden vor Kursbeginn kostenlos.';
 
 const $ = s => document.querySelector(s);
 const dlg = $('#dlg');
@@ -288,26 +296,12 @@ function tagBox(datum) {
   return m ? `<b>${+m[1]}</b><small>${MONATE[+m[2] - 1] || ''}</small>` : '<b>–</b>';
 }
 
-async function laden() {
-  try {
-    if (!SCRIPT_URL) { kurse = DEMO; }
-    else {
-      const r = await fetch(SCRIPT_URL);
-      const j = await r.json();
-      if (!j.ok) throw 0;
-      kurse = j.kurse;
-    }
-    zeigen();
-  } catch (e) {
-    $('#liste').innerHTML = '<div class="hinweis">Die Kurse konnten gerade nicht geladen werden. Bitte lade die Seite neu oder schreib uns an info@machmal.studio.</div>';
-  }
-}
+function laden() { kurse = KURSE; zeigen(); }
 
 function zeigen() {
   if (!kurse.length) { $('#liste').innerHTML = '<div class="hinweis">Aktuell sind keine Termine geplant. Neue Kurse folgen bald.</div>'; return; }
   $('#liste').innerHTML = kurse.map(k => {
-    const belegt = k.plaetze ? Math.round((1 - k.frei / k.plaetze) * 100) : 100;
-    const text = k.frei === 0 ? 'Ausgebucht' : k.frei <= 3 ? `Nur noch ${k.frei} ${k.frei === 1 ? 'Platz' : 'Plätze'} frei` : `${k.frei} von ${k.plaetze} Plätzen frei`;
+    const voll = !!k.ausgebucht;
     return `
     <article class="karte">
       ${k.bild ? `<div class="foto"><img src="${esc(k.bild)}" alt="${esc(k.titel)}" loading="lazy"></div>` : '<div class="foto leer"><span>Foto folgt</span></div>'}
@@ -317,13 +311,13 @@ function zeigen() {
       ${k.untertitel ? `<p class="unter">${esc(k.untertitel)}</p>` : ''}
       <p class="beschr">${esc(k.beschreibung)}</p>
       ${k.datum ? `<div class="ort"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>${esc(k.ort)}</div>` : ''}
-      <div class="plaetze"><div class="balken"><i style="width:${belegt}%"></i></div>
-        <small class="${k.frei <= 3 ? 'knapp' : ''}">${text}</small></div>
-      <div class="fuss"><div class="preis${k.preis ? '' : ' offen'}">${k.frei === 0 && !k.preis ? '' : euro(k.preis)}${k.preis ? ' <small>p. P.</small>' : ''}</div>
-        <button class="btn btn-blau" ${k.frei === 0 ? 'disabled' : ''} onclick="oeffnen('${esc(k.id)}')">${k.frei === 0 ? 'Ausgebucht' : 'Anmelden'}</button></div>
+      <div class="plaetze">${voll ? '<div class="balken"><i style="width:100%"></i></div>' : ''}
+        <small class="knapp">${voll ? 'Ausgebucht' : 'Begrenzte Plätze'}</small></div>
+      <div class="fuss"><div class="preis${k.preis ? '' : ' offen'}">${voll && !k.preis ? '' : euro(k.preis)}${k.preis ? ' <small>p. P.</small>' : ''}</div>
+        <button class="btn btn-blau" ${voll ? 'disabled' : ''} onclick="oeffnen('${esc(k.id)}')">${voll ? 'Ausgebucht' : 'Anmelden'}</button></div>
       <div class="reiter">
         ${k.inhalt ? `<details><summary>Kursinhalt</summary>${liste(k.inhalt)}</details>` : ''}
-        <details><summary>Zahlung</summary>${liste(k.zahlung || ZAHLUNG_DEMO)}</details>
+        <details><summary>Zahlung</summary>${liste(k.zahlung || ZAHLUNG_STANDARD)}</details>
       </div>
     </article>`;
   }).join('');
@@ -334,7 +328,7 @@ function oeffnen(id) {
   if (!aktiv) return;
   $('#d-titel').textContent = aktiv.titel;
   $('#d-info').textContent = [aktiv.untertitel, aktiv.datum, aktiv.uhrzeit, aktiv.preis ? euro(aktiv.preis) + ' pro Person' : ''].filter(Boolean).join(' · ');
-  $('#personen').innerHTML = Array.from({ length: Math.min(aktiv.frei, 10) }, (_, i) => `<option>${i + 1}</option>`).join('');
+  $('#personen').innerHTML = Array.from({ length: MAX_PERSONEN }, (_, i) => `<option>${i + 1}</option>`).join('');
   $('#form').reset(); $('#form').style.display = ''; $('#danke').style.display = 'none'; $('#fehler').style.display = 'none';
   summe();
   dlg.showModal();
@@ -356,20 +350,63 @@ $('#form').addEventListener('submit', async e => {
   $('#fehler').style.display = 'none';
 
   const b = $('#senden'); b.disabled = true; b.innerHTML = '<span class="lade"></span> Wird gesendet …';
+  const k = aktiv, n = +d.personen || 1;
+  const betrag = k.preis ? euro(k.preis * n) + (n > 1 ? ` (${n} × ${euro(k.preis)})` : '') : 'wird noch bekannt gegeben';
+  const kursName = k.titel + (k.untertitel ? ' – ' + k.untertitel : '');
+  const bestaetigung =
+`Hallo ${d.vorname.trim()},
+
+vielen Dank für deine Anmeldung bei MACH MAL. Hier ist deine Buchungsbestätigung:
+
+Kurs: ${kursName}
+Datum: ${k.datum}
+Uhrzeit: ${k.uhrzeit}
+Ort: ${k.ort}
+Personen: ${n}
+Kursbeitrag: ${betrag}
+
+ZAHLUNG
+Vor Kursbeginn schicken wir dir eine E-Mail mit dem Zahlungsangebot. Du kannst per PayPal-Link oder per Überweisung zahlen, oder bar zu Kursbeginn.
+
+STORNIERUNG
+Bis 48 Stunden vor Kursbeginn kannst du kostenlos stornieren, bereits gezahlte Beträge erstatten wir voll. Danach ist keine Erstattung möglich, du kannst aber jederzeit eine Ersatzperson schicken. Fällt der Kurs aus, bekommst du den Betrag komplett zurück. Zum Stornieren schreib einfach an ${ZIEL_MAIL}.
+
+MITBRINGEN
+Alle Materialien sind im Kurs enthalten. Bitte Kleidung tragen, die schmutzig werden darf.
+
+Wir freuen uns auf dich!
+Dein MACH MAL Team
+${ZIEL_MAIL}`;
+
   try {
-    let j;
-    if (!SCRIPT_URL) { await new Promise(r => setTimeout(r, 900)); j = { ok: true }; }
-    else {
-      const r = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(d) }); // text/plain → kein CORS-Preflight
-      j = await r.json();
-    }
-    if (!j.ok) throw new Error(j.fehler);
+    const r = await fetch('https://formsubmit.co/ajax/' + ZIEL_MAIL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        _subject: `Neue Anmeldung: ${k.titel} – ${d.vorname.trim()} ${d.nachname.trim()} (${n})`,
+        _template: 'table',
+        _captcha: 'false',
+        _honey: d.website || '',
+        _replyto: d.email.trim(),
+        _autoresponse: bestaetigung,
+        Kurs: kursName,
+        Termin: `${k.datum}, ${k.uhrzeit}`,
+        Vorname: d.vorname.trim(),
+        Nachname: d.nachname.trim(),
+        email: d.email.trim(),
+        Telefon: d.telefon || '–',
+        Personen: n,
+        Betrag: betrag,
+        Nachricht: d.nachricht || '–'
+      })
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || String(j.success) !== 'true') throw new Error(j.message ? 'Fehler: ' + j.message : '');
     f.style.display = 'none';
     $('#danke-text').textContent = `Wir haben eine Bestätigung an ${d.email.trim()} geschickt. Schau bitte auch im Spam-Ordner nach.`;
     $('#danke').style.display = 'block';
-    if (SCRIPT_URL) laden(); else { aktiv.frei -= +d.personen; zeigen(); }
   } catch (err) {
-    fehler(err.message || 'Das hat nicht geklappt. Bitte versuch es noch einmal.');
+    fehler((err.message || 'Das hat nicht geklappt.') + ' Bitte versuch es noch einmal oder schreib uns an ' + ZIEL_MAIL + '.');
   } finally {
     b.disabled = false; b.textContent = 'Verbindlich anmelden';
   }
