@@ -368,9 +368,16 @@ $('#form').addEventListener('submit', async e => {
   const k = aktiv, n = +d.personen || 1;
   const betrag = k.preis ? euro(k.preis * n) + (n > 1 ? ` (${n} × ${euro(k.preis)})` : '') : 'wird noch bekannt gegeben';
   const kursName = k.titel + (k.untertitel ? ' – ' + k.untertitel : '');
+  const felder = {
+    Kurs: kursName, Termin: `${k.datum}, ${k.uhrzeit}`, Vorname: d.vorname.trim(), Nachname: d.nachname.trim(),
+    'E-Mail': d.email.trim(), Telefon: d.telefon || '–', Personen: n, Betrag: betrag, Zahlungsart: d.zahlung, Nachricht: d.nachricht || '–'
+  };
+  const betreff = `Neue Anmeldung: ${k.titel} – ${d.vorname.trim()} ${d.nachname.trim()} (${n})`;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 15000);   // nach 15 Sekunden abbrechen
   try {
     const r = await fetch('https://formsubmit.co/ajax/' + ZIEL_MAIL, {
-      method: 'POST',
+      method: 'POST', signal: ctrl.signal,
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
       body: JSON.stringify({
         _subject: `Neue Anmeldung: ${k.titel} – ${d.vorname.trim()} ${d.nachname.trim()} (${n})`,
@@ -391,13 +398,20 @@ $('#form').addEventListener('submit', async e => {
       })
     });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok || String(j.success) !== 'true') throw new Error(j.message ? 'Fehler: ' + j.message : '');
+    if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || '');
     f.style.display = 'none';
     $('#danke-text').textContent = `Wir melden uns mit deiner Buchungsbestätigung bei ${d.email.trim()}.`;
     $('#danke').style.display = 'block';
   } catch (err) {
-    fehler((err.message || 'Das hat nicht geklappt.') + ' Bitte versuch es noch einmal oder schreib uns an ' + ZIEL_MAIL + '.');
+    console.log('[Anmeldung] Fehler:', err && err.message);
+    const text = Object.entries(felder).map(([a, v]) => `${a}: ${v}`).join('\n');
+    const mailto = `mailto:${ZIEL_MAIL}?subject=${encodeURIComponent(betreff)}&body=${encodeURIComponent(text)}`;
+    const fe = $('#fehler');
+    fe.innerHTML = 'Die Anmeldung konnte gerade nicht automatisch gesendet werden. Du kannst sie mit einem Klick per E-Mail schicken, alle Angaben sind schon eingetragen:' +
+      `<br><a class="btn btn-blau" style="margin-top:12px;width:100%;justify-content:center" href="${mailto}">Anmeldung per E-Mail senden</a>`;
+    fe.style.display = 'block'; fe.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   } finally {
+    clearTimeout(timer);
     b.disabled = false; b.textContent = 'Verbindlich anmelden';
   }
 });
