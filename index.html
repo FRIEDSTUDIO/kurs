@@ -187,7 +187,7 @@
   <div class="wrap">
     <div class="kopf">
       <h2>Kurse buchen</h2>
-      <p>Wähle einen Termin und melde dich direkt an. Die Bestätigung kommt sofort per E-Mail.</p>
+      <p>Wähle einen Termin und melde dich direkt an. Die Bestätigung schicken wir dir persönlich per E-Mail.</p>
     </div>
     <div class="grid" id="liste"><div class="hinweis">Kurse werden geladen …</div></div>
   </div>
@@ -197,7 +197,7 @@
   <div class="wrap">
     <h2>So läuft's ab</h2>
     <div class="schritte">
-      <div class="schritt"><div class="nr">1</div><h4>Anmelden</h4><p>Kurs wählen, Formular ausfüllen. Du bekommst sofort eine Buchungsbestätigung per E-Mail.</p></div>
+      <div class="schritt"><div class="nr">1</div><h4>Anmelden</h4><p>Kurs wählen, Formular ausfüllen. Wir schicken dir deine Buchungsbestätigung persönlich per E-Mail.</p></div>
       <div class="schritt"><div class="nr">2</div><h4>Bezahlen</h4><p>Vor Kursbeginn bekommst du eine E-Mail mit dem Zahlungsangebot: PayPal, Überweisung oder bar vor Ort.</p></div>
       <div class="schritt"><div class="nr">3</div><h4>Malen</h4><p>Einfach vorbeikommen. Material und Anleitung liegen bereit – du nimmst dein Bild mit nach Hause.</p></div>
     </div>
@@ -244,8 +244,8 @@
 
   <div class="danke" id="danke">
     <div class="haken"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#22398C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-    <h3>Du bist dabei.</h3>
-    <p id="danke-text">Wir haben dir eine Bestätigung per E-Mail geschickt. Schau bitte auch im Spam-Ordner nach.</p>
+    <h3>Danke, deine Anmeldung ist da.</h3>
+    <p id="danke-text">Wir melden uns mit deiner Buchungsbestätigung per E-Mail.</p>
     <button class="btn btn-blau" type="button" onclick="dlg.close()">Schließen</button>
   </div>
 </dialog>
@@ -277,7 +277,7 @@ const KURSE = [
     inhalt: 'Tonwerte und Farbtöne richtig sehen\nFlächen statt Linien malen\nNass in nass verblenden\nAlle Materialien inklusive\nDein Bild nimmst du mit nach Hause' }
 ];
 
-const ZAHLUNG_STANDARD = 'Anmelden: Formular ausfüllen und absenden.\nBuchungsbestätigung: Kommt sofort per E-Mail.\nBezahlen: Vor Kursbeginn schicken wir dir eine E-Mail mit dem Zahlungsangebot. Du zahlst per PayPal-Link, per Überweisung oder bar zu Kursbeginn.\nStornierung: Bis 48 Stunden vor Kursbeginn kostenlos.';
+const ZAHLUNG_STANDARD = 'Anmelden: Formular ausfüllen und absenden.\nBuchungsbestätigung: Schicken wir dir persönlich per E-Mail.\nBezahlen: Vor Kursbeginn schicken wir dir eine E-Mail mit dem Zahlungsangebot. Du zahlst per PayPal-Link, per Überweisung oder bar zu Kursbeginn.\nStornierung: Bis 48 Stunden vor Kursbeginn kostenlos.';
 
 const $ = s => document.querySelector(s);
 const dlg = $('#dlg');
@@ -353,31 +353,6 @@ $('#form').addEventListener('submit', async e => {
   const k = aktiv, n = +d.personen || 1;
   const betrag = k.preis ? euro(k.preis * n) + (n > 1 ? ` (${n} × ${euro(k.preis)})` : '') : 'wird noch bekannt gegeben';
   const kursName = k.titel + (k.untertitel ? ' – ' + k.untertitel : '');
-  const bestaetigung =
-`Hallo ${d.vorname.trim()},
-
-vielen Dank für deine Anmeldung bei MACH MAL. Hier ist deine Buchungsbestätigung:
-
-Kurs: ${kursName}
-Datum: ${k.datum}
-Uhrzeit: ${k.uhrzeit}
-Ort: ${k.ort}
-Personen: ${n}
-Kursbeitrag: ${betrag}
-
-ZAHLUNG
-Vor Kursbeginn schicken wir dir eine E-Mail mit dem Zahlungsangebot. Du kannst per PayPal-Link oder per Überweisung zahlen, oder bar zu Kursbeginn.
-
-STORNIERUNG
-Bis 48 Stunden vor Kursbeginn kannst du kostenlos stornieren, bereits gezahlte Beträge erstatten wir voll. Danach ist keine Erstattung möglich, du kannst aber jederzeit eine Ersatzperson schicken. Fällt der Kurs aus, bekommst du den Betrag komplett zurück. Zum Stornieren schreib einfach an ${ZIEL_MAIL}.
-
-MITBRINGEN
-Alle Materialien sind im Kurs enthalten. Bitte Kleidung tragen, die schmutzig werden darf.
-
-Wir freuen uns auf dich!
-Dein MACH MAL Team
-${ZIEL_MAIL}`;
-
   try {
     const r = await fetch('https://formsubmit.co/ajax/' + ZIEL_MAIL, {
       method: 'POST',
@@ -388,7 +363,6 @@ ${ZIEL_MAIL}`;
         _captcha: 'false',
         _honey: d.website || '',
         _replyto: d.email.trim(),
-        _autoresponse: bestaetigung,
         Kurs: kursName,
         Termin: `${k.datum}, ${k.uhrzeit}`,
         Vorname: d.vorname.trim(),
@@ -403,7 +377,7 @@ ${ZIEL_MAIL}`;
     const j = await r.json().catch(() => ({}));
     if (!r.ok || String(j.success) !== 'true') throw new Error(j.message ? 'Fehler: ' + j.message : '');
     f.style.display = 'none';
-    $('#danke-text').textContent = `Wir haben eine Bestätigung an ${d.email.trim()} geschickt. Schau bitte auch im Spam-Ordner nach.`;
+    $('#danke-text').textContent = `Wir melden uns mit deiner Buchungsbestätigung bei ${d.email.trim()}.`;
     $('#danke').style.display = 'block';
   } catch (err) {
     fehler((err.message || 'Das hat nicht geklappt.') + ' Bitte versuch es noch einmal oder schreib uns an ' + ZIEL_MAIL + '.');
