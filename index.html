@@ -283,13 +283,13 @@ const MAX_PERSONEN = 6;   // so viele Personen kann man pro Anmeldung auswählen
    ============================================================ */
 const KURSE = [
   { id: 'ZIT', titel: 'Zitrone in Öl', untertitel: '', datum: '', uhrzeit: '', ort: '', bild: 'bilder/zitrone-in-oel.jpg', preis: 0, ausgebucht: true,
-    beschreibung: 'Alla prima in zwei Stunden: Tonwerte sehen, Flächen setzen, verblenden. Für Einsteiger.',
+    beschreibung: 'In zwei Stunden zum eigenen Ölbild: Tonwerte sehen, Flächen setzen, verblenden. Für Einsteiger.',
     inhalt: 'Tonwerte und Farbtöne richtig sehen\nFlächen statt Linien malen\nNass in nass verblenden\nAlle Materialien inklusive\nDein Bild nimmst du mit nach Hause' },
-  { id: 'AMM-1222', titel: 'Ammersee Landschaften', untertitel: 'Abstrakte Postkarten in Acryl', datum: 'Di, 22.12.2026', uhrzeit: '19:00 Uhr', ort: 'Utting, genaue Adresse folgt', bild: 'bilder/ammersee-landschaften.jpg', preis: 38, ausgebucht: false,
+  { id: 'AMM-1222', titel: 'Ammersee Landschaften', untertitel: 'Abstrakte Postkarten in Acryl', datum: 'Di, 22.12.2026', uhrzeit: '19:00 Uhr', ort: 'Industriestraße 25, 86919 Utting', bild: 'bilder/ammersee-landschaften.jpg', preis: 38, ausgebucht: false,
     beschreibung: 'Landschaften vom Ammersee, frei und abstrakt im Postkartenformat gemalt.',
     inhalt: 'Landschaft auf Flächen und Farben reduzieren\nMehrere Postkarten in Acryl malen\nAlle Materialien inklusive\nDeine Karten nimmst du mit nach Hause' },
-  { id: 'OBJ-0114', titel: 'Objekt in Öl', untertitel: '', datum: 'Do, 14.01.2027', uhrzeit: 'Uhrzeit folgt', ort: 'Ort wird noch bekannt gegeben', bild: 'bilder/objekt-in-oel.jpg', preis: 0, ausgebucht: false,
-    beschreibung: 'Ein Alltagsobjekt alla prima in Öl: Tonwerte sehen, Flächen setzen, verblenden. Für Einsteiger.',
+  { id: 'OBJ-0114', titel: 'Objekt in Öl', untertitel: '', datum: 'Do, 14.01.2027', uhrzeit: 'Uhrzeit folgt', ort: 'Industriestraße 25, 86919 Utting', bild: 'bilder/objekt-in-oel.jpg', preis: 45, ausgebucht: false,
+    beschreibung: 'Ein Alltagsobjekt in Öl malen: Tonwerte sehen, Flächen setzen, verblenden. Für Einsteiger.',
     inhalt: 'Tonwerte und Farbtöne richtig sehen\nFlächen statt Linien malen\nNass in nass verblenden\nAlle Materialien inklusive\nDein Bild nimmst du mit nach Hause' }
 ];
 
@@ -312,7 +312,12 @@ function tagBox(datum) {
   return m ? `<b>${+m[1]}</b><small>${MONATE[+m[2] - 1] || ''}</small>` : '<b>–</b>';
 }
 
-function laden() { kurse = KURSE; zeigen(); }
+// Reihenfolge: offene Kurse nach Datum (nächster zuerst), ausgebuchte ans Ende
+function datumWert(t) { const m = String(t).match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/); return m ? +m[3] * 10000 + +m[2] * 100 + +m[1] : 99999999; }
+function laden() {
+  kurse = KURSE.slice().sort((a, b) => (!!a.ausgebucht - !!b.ausgebucht) || (datumWert(a.datum) - datumWert(b.datum)));
+  zeigen();
+}
 
 function zeigen() {
   if (!kurse.length) { $('#liste').innerHTML = '<div class="hinweis">Aktuell sind keine Termine geplant. Neue Kurse folgen bald.</div>'; return; }
