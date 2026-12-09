@@ -258,7 +258,7 @@
 
   <div class="danke" id="danke">
     <div class="haken"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#22398C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-    <h3>Danke, deine Anmeldung ist da.</h3>
+    <h3 id="danke-titel">Danke, deine Anmeldung ist da.</h3>
     <p id="danke-text">Wir melden uns mit deiner Buchungsbestätigung per E-Mail.</p>
     <button class="btn btn-blau" type="button" onclick="dlg.close()">Schließen</button>
   </div>
@@ -267,9 +267,12 @@
 <script>
 /* ============================================================
    EINSTELLUNGEN
-   Anmeldungen gehen per FormSubmit an diese Adresse.
+   Anmeldungen gehen über Web3Forms an info@machmal.studio.
+   WEB3FORMS_KEY: Zugangsschlüssel von web3forms.com (darf öffentlich sein).
+   Leer = Anmeldung öffnet eine fertige E-Mail im Mailprogramm.
    ============================================================ */
 const ZIEL_MAIL = 'info@machmal.studio';
+const WEB3FORMS_KEY = '';
 const MAX_PERSONEN = 6;   // so viele Personen kann man pro Anmeldung auswählen
 
 /* ============================================================
@@ -343,7 +346,7 @@ function oeffnen(id) {
   $('#d-titel').textContent = aktiv.titel;
   $('#d-info').textContent = [aktiv.untertitel, aktiv.datum, aktiv.uhrzeit, aktiv.preis ? euro(aktiv.preis) + ' pro Person' : ''].filter(Boolean).join(' · ');
   $('#personen').innerHTML = Array.from({ length: MAX_PERSONEN }, (_, i) => `<option>${i + 1}</option>`).join('');
-  $('#form').reset(); $('#form').style.display = ''; $('#danke').style.display = 'none'; $('#fehler').style.display = 'none';
+  $('#form').reset(); $('#form').style.display = ''; $('#danke-titel').textContent = 'Danke, deine Anmeldung ist da.'; $('#danke').style.display = 'none'; $('#fehler').style.display = 'none';
   summe();
   dlg.showModal();
 }
@@ -373,39 +376,41 @@ $('#form').addEventListener('submit', async e => {
     'E-Mail': d.email.trim(), Telefon: d.telefon || '–', Personen: n, Betrag: betrag, Zahlungsart: d.zahlung, Nachricht: d.nachricht || '–'
   };
   const betreff = `Neue Anmeldung: ${k.titel} – ${d.vorname.trim()} ${d.nachname.trim()} (${n})`;
+  const text = Object.entries(felder).map(([a, v]) => `${a}: ${v}`).join('\n');
+  const mailto = `mailto:${ZIEL_MAIL}?subject=${encodeURIComponent(betreff)}&body=${encodeURIComponent(text)}`;
+
+  if (!WEB3FORMS_KEY) {            // Ohne Schlüssel: fertige E-Mail öffnen
+    window.location.href = mailto;
+    f.style.display = 'none';
+    $('#danke-titel').textContent = 'Fast geschafft.';
+    $('#danke-text').innerHTML = 'Dein Mailprogramm hat sich mit einer fertigen Anmeldung geöffnet. Bitte dort noch auf <b>Senden</b> tippen. Danach melden wir uns mit deiner Buchungsbestätigung.' +
+      `<br><br><a href="${mailto}">E-Mail nicht geöffnet? Hier tippen.</a>`;
+    $('#danke').style.display = 'block';
+    b.disabled = false; b.textContent = 'Verbindlich anmelden';
+    return;
+  }
+
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 15000);   // nach 15 Sekunden abbrechen
   try {
-    const r = await fetch('https://formsubmit.co/ajax/' + ZIEL_MAIL, {
+    const r = await fetch('https://api.web3forms.com/submit', {
       method: 'POST', signal: ctrl.signal,
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({
-        _subject: `Neue Anmeldung: ${k.titel} – ${d.vorname.trim()} ${d.nachname.trim()} (${n})`,
-        _template: 'table',
-        _captcha: 'false',
-        _honey: d.website || '',
-        _replyto: d.email.trim(),
-        Kurs: kursName,
-        Termin: `${k.datum}, ${k.uhrzeit}`,
-        Vorname: d.vorname.trim(),
-        Nachname: d.nachname.trim(),
-        email: d.email.trim(),
-        Telefon: d.telefon || '–',
-        Personen: n,
-        Betrag: betrag,
-        Zahlungsart: d.zahlung,
-        Nachricht: d.nachricht || '–'
-      })
+      body: JSON.stringify(Object.assign({
+        access_key: WEB3FORMS_KEY,
+        subject: betreff,
+        from_name: 'MACH MAL Kursanmeldung',
+        replyto: d.email.trim(),
+        botcheck: d.website || ''
+      }, felder))
     });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || '');
+    if (!r.ok || !(j.success === true || j.success === 'true')) throw new Error(j.message || '');
     f.style.display = 'none';
     $('#danke-text').textContent = `Wir melden uns mit deiner Buchungsbestätigung bei ${d.email.trim()}.`;
     $('#danke').style.display = 'block';
   } catch (err) {
     console.log('[Anmeldung] Fehler:', err && err.message);
-    const text = Object.entries(felder).map(([a, v]) => `${a}: ${v}`).join('\n');
-    const mailto = `mailto:${ZIEL_MAIL}?subject=${encodeURIComponent(betreff)}&body=${encodeURIComponent(text)}`;
     const fe = $('#fehler');
     fe.innerHTML = 'Die Anmeldung konnte gerade nicht automatisch gesendet werden. Du kannst sie mit einem Klick per E-Mail schicken, alle Angaben sind schon eingetragen:' +
       `<br><a class="btn btn-blau" style="margin-top:12px;width:100%;justify-content:center" href="${mailto}">Anmeldung per E-Mail senden</a>`;
