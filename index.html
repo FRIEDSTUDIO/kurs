@@ -146,6 +146,12 @@
   textarea { resize: vertical; min-height: 84px; }
   .check { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; color: var(--muted); margin: 6px 0 20px; }
   .check input { width: 20px; height: 20px; flex: none; margin-top: 2px; accent-color: var(--blau); }
+  .feld .lbl { display: block; font-size: 13px; font-weight: 500; margin-bottom: 8px; }
+  .zahlarten { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
+  .zahlart { display: flex; align-items: center; gap: 10px; border: 1.5px solid var(--linie); border-radius: 12px; padding: 12px 14px; cursor: pointer; font-size: 15px; font-weight: 500; background: #fff; transition: border-color .15s, background .15s; }
+  .zahlart input { width: 18px; height: 18px; margin: 0; flex: none; accent-color: var(--blau); }
+  .zahlart:has(input:checked) { border-color: var(--blau); background: #EEF1FA; color: var(--blau); }
+  @media (max-width: 760px) { .zahlarten { grid-template-columns: 1fr; } }
   .summe { display: flex; justify-content: space-between; align-items: center; background: var(--grund); border-radius: 12px; padding: 14px 18px; margin-bottom: 20px; }
   .summe b { font-size: 22px; }
   .fehler { background: #FBEAE6; color: var(--rot); border-radius: 12px; padding: 12px 16px; font-size: 14px; margin-bottom: 16px; display: none; }
@@ -233,6 +239,14 @@
     </div>
     <label class="feld"><span>Nachricht <i>(optional)</i></span><textarea name="nachricht" placeholder="z. B. Namen weiterer Teilnehmer, Fragen …"></textarea></label>
     <input class="honig" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+    <div class="feld"><span class="lbl">Wie möchtest du zahlen?</span>
+      <div class="zahlarten">
+        <label class="zahlart"><input type="radio" name="zahlung" value="PayPal"><span>PayPal</span></label>
+        <label class="zahlart"><input type="radio" name="zahlung" value="Überweisung"><span>Überweisung</span></label>
+        <label class="zahlart"><input type="radio" name="zahlung" value="Bar vor Ort"><span>Bar vor Ort</span></label>
+      </div>
+    </div>
 
     <div class="summe"><span>Gesamt</span><b id="summe">–</b></div>
 
@@ -346,6 +360,7 @@ $('#form').addEventListener('submit', async e => {
   d.kursId = aktiv.id;
   if (!d.vorname.trim() || !d.nachname.trim()) return fehler('Bitte gib deinen Vor- und Nachnamen an.');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim())) return fehler('Bitte prüfe deine E-Mail-Adresse.');
+  if (!d.zahlung) return fehler('Bitte wähle aus, wie du zahlen möchtest.');
   if (!d.einwilligung) return fehler('Bitte bestätige Stornoregel und Datenschutzhinweise.');
   $('#fehler').style.display = 'none';
 
@@ -371,6 +386,7 @@ $('#form').addEventListener('submit', async e => {
         Telefon: d.telefon || '–',
         Personen: n,
         Betrag: betrag,
+        Zahlungsart: d.zahlung,
         Nachricht: d.nachricht || '–'
       })
     });
