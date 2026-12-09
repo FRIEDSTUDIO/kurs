@@ -11,7 +11,6 @@ Seite: https://friedstudio.github.io/kurs/
 ## Einmalig: Zugangsschlüssel
 1. Auf web3forms.com bei „Create your Access Key“ info@machmal.studio eintragen.
 2. Der Schlüssel kommt per Mail. Ihn in `index.html` bei `const WEB3FORMS_KEY = '';` eintragen (oder Claude schicken).
-Ohne Schlüssel öffnet die Anmeldung eine fertig ausgefüllte E-Mail im Mailprogramm des Teilnehmers.
 
 ## Kurs schließen oder ändern
 Bescheid geben, oder in `index.html` selbst ändern:

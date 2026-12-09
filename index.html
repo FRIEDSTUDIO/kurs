@@ -269,7 +269,6 @@
    EINSTELLUNGEN
    Anmeldungen gehen über Web3Forms an info@machmal.studio.
    WEB3FORMS_KEY: Zugangsschlüssel von web3forms.com (darf öffentlich sein).
-   Leer = Anmeldung öffnet eine fertige E-Mail im Mailprogramm.
    ============================================================ */
 const ZIEL_MAIL = 'info@machmal.studio';
 const WEB3FORMS_KEY = 'f915e806-7d1f-40b6-8001-6102604d1568';
@@ -379,17 +378,6 @@ $('#form').addEventListener('submit', async e => {
   const text = Object.entries(felder).map(([a, v]) => `${a}: ${v}`).join('\n');
   const mailto = `mailto:${ZIEL_MAIL}?subject=${encodeURIComponent(betreff)}&body=${encodeURIComponent(text)}`;
 
-  if (!WEB3FORMS_KEY) {            // Ohne Schlüssel: fertige E-Mail öffnen
-    window.location.href = mailto;
-    f.style.display = 'none';
-    $('#danke-titel').textContent = 'Fast geschafft.';
-    $('#danke-text').innerHTML = 'Dein Mailprogramm hat sich mit einer fertigen Anmeldung geöffnet. Bitte dort noch auf <b>Senden</b> tippen. Danach melden wir uns mit deiner Buchungsbestätigung.' +
-      `<br><br><a href="${mailto}">E-Mail nicht geöffnet? Hier tippen.</a>`;
-    $('#danke').style.display = 'block';
-    b.disabled = false; b.textContent = 'Verbindlich anmelden';
-    return;
-  }
-
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 15000);   // nach 15 Sekunden abbrechen
   try {
@@ -412,8 +400,8 @@ $('#form').addEventListener('submit', async e => {
   } catch (err) {
     console.log('[Anmeldung] Fehler:', err && err.message);
     const fe = $('#fehler');
-    fe.innerHTML = 'Die Anmeldung konnte gerade nicht automatisch gesendet werden. Du kannst sie mit einem Klick per E-Mail schicken, alle Angaben sind schon eingetragen:' +
-      `<br><a class="btn btn-blau" style="margin-top:12px;width:100%;justify-content:center" href="${mailto}">Anmeldung per E-Mail senden</a>`;
+    fe.innerHTML = 'Die Anmeldung konnte gerade nicht gesendet werden. Bitte tippe gleich noch einmal auf „Verbindlich anmelden“.' +
+      `<br><span style="font-size:13px">Klappt es weiterhin nicht, schreib uns kurz an <a href="${mailto}">${ZIEL_MAIL}</a>.</span>`;
     fe.style.display = 'block'; fe.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   } finally {
     clearTimeout(timer);
