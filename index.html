@@ -220,7 +220,7 @@
 <!-- ===== Anmeldedialog ===== -->
 <dialog id="dlg">
   <div class="dlg-kopf">
-    <small>Anmeldung</small>
+    <small id="d-art">Anmeldung</small>
     <h3 id="d-titel">Kurs</h3>
     <p id="d-info"></p>
     <button class="zu" type="button" aria-label="Schließen" onclick="dlg.close()">×</button>
@@ -235,7 +235,7 @@
     <label class="feld"><span>E-Mail</span><input name="email" type="email" autocomplete="email" required></label>
     <div class="reihe">
       <label class="feld"><span>Telefon <i>(optional)</i></span><input name="telefon" type="tel" autocomplete="tel"></label>
-      <label class="feld"><span>Personen</span><select name="personen" id="personen"></select></label>
+      <label class="feld"><span id="l-anzahl">Personen</span><select name="personen" id="personen"></select></label>
     </div>
     <label class="feld"><span>Nachricht <i>(optional)</i></span><textarea name="nachricht" placeholder="z. B. Namen weiterer Teilnehmer, Fragen …"></textarea></label>
     <input class="honig" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -282,6 +282,9 @@ const MAX_PERSONEN = 6;   // so viele Personen kann man pro Anmeldung auswählen
    Kursinhalt/Zahlung: eine Zeile pro Punkt (\n trennt)
    ============================================================ */
 const KURSE = [
+  { id: 'BOX', typ: 'produkt', titel: 'MACH MAL Box', untertitel: 'Zitrone in Öl – Malset für zu Hause', datum: '', uhrzeit: '', ort: '', bild: 'bilder/machmal-box.jpg', preis: 35, ausgebucht: false,
+    beschreibung: 'Alles für dein erstes Ölbild in einer Box – zum Selbermalen oder Verschenken.',
+    inhalt: 'Schritt-für-Schritt-Anleitung „Zitrone in Öl“\nFotovorlage und Farbvorlage\nMalplatte mit Vorzeichnung\n8 Ölfarben und 2 Pinsel\nPlexiglas-Palette, Rotfolie und Malmittel' },
   { id: 'ZIT', titel: 'Zitrone in Öl', untertitel: '', datum: '', uhrzeit: '', ort: '', bild: 'bilder/zitrone-in-oel.jpg', preis: 0, ausgebucht: true,
     beschreibung: 'In zwei Stunden zum eigenen Ölbild: Tonwerte sehen, Flächen setzen, verblenden. Für Einsteiger.',
     inhalt: 'Tonwerte und Farbtöne richtig sehen\nFlächen statt Linien malen\nNass in nass verblenden\nAlle Materialien inklusive\nDein Bild nimmst du mit nach Hause' },
@@ -322,22 +325,22 @@ function laden() {
 function zeigen() {
   if (!kurse.length) { $('#liste').innerHTML = '<div class="hinweis">Aktuell sind keine Termine geplant. Neue Kurse folgen bald.</div>'; return; }
   $('#liste').innerHTML = kurse.map(k => {
-    const voll = !!k.ausgebucht;
+    const voll = !!k.ausgebucht, prod = k.typ === 'produkt';
     return `
     <article class="karte">
       ${k.bild ? `<div class="foto"><img src="${esc(k.bild)}" alt="${esc(k.titel)}" loading="lazy"></div>` : '<div class="foto leer"><span>Foto folgt</span></div>'}
-      <div class="datum"><div class="tag">${tagBox(k.datum)}</div>
-        <div class="rest"><b>${esc(k.datum || 'Alle Plätze vergeben')}</b><br>${esc(k.datum ? k.uhrzeit : 'Neuer Termin folgt')}</div></div>
+      <div class="datum"><div class="tag">${prod ? '<b style="font-size:17px">BOX</b>' : tagBox(k.datum)}</div>
+        <div class="rest">${prod ? '<b>Malset für zu Hause</b><br>Zum Selbermalen oder Verschenken' : `<b>${esc(k.datum || 'Alle Plätze vergeben')}</b><br>${esc(k.datum ? k.uhrzeit : 'Neuer Termin folgt')}`}</div></div>
       <h3>${esc(k.titel)}</h3>
       ${k.untertitel ? `<p class="unter">${esc(k.untertitel)}</p>` : ''}
       <p class="beschr">${esc(k.beschreibung)}</p>
       ${k.datum ? `<div class="ort"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>${esc(k.ort)}</div>` : ''}
-      <div class="plaetze">${voll ? '<div class="balken"><i style="width:100%"></i></div>' : ''}
-        <small class="knapp">${voll ? 'Ausgebucht' : 'Begrenzte Plätze'}</small></div>
-      <div class="fuss"><div class="preis${k.preis ? '' : ' offen'}">${voll && !k.preis ? '' : euro(k.preis)}${k.preis ? ' <small>p. P.</small>' : ''}</div>
-        <button class="btn btn-blau" ${voll ? 'disabled' : ''} onclick="oeffnen('${esc(k.id)}')">${voll ? 'Ausgebucht' : 'Anmelden'}</button></div>
+      ${prod ? '' : `<div class="plaetze">${voll ? '<div class="balken"><i style="width:100%"></i></div>' : ''}
+        <small class="knapp">${voll ? 'Ausgebucht' : 'Begrenzte Plätze'}</small></div>`}
+      <div class="fuss"><div class="preis${k.preis ? '' : ' offen'}">${voll && !k.preis ? '' : euro(k.preis)}${k.preis ? (prod ? ' <small>pro Box</small>' : ' <small>p. P.</small>') : ''}</div>
+        <button class="btn btn-blau" ${voll ? 'disabled' : ''} onclick="oeffnen('${esc(k.id)}')">${voll ? 'Ausgebucht' : prod ? 'Bestellen' : 'Anmelden'}</button></div>
       <div class="reiter">
-        ${k.inhalt ? `<details><summary>Kursinhalt</summary>${liste(k.inhalt)}</details>` : ''}
+        ${k.inhalt ? `<details><summary>${prod ? 'Inhalt der Box' : 'Kursinhalt'}</summary>${liste(k.inhalt)}</details>` : ''}
         <details><summary>Zahlung</summary>${liste(k.zahlung || ZAHLUNG_STANDARD)}</details>
       </div>
     </article>`;
@@ -348,9 +351,14 @@ function oeffnen(id) {
   aktiv = kurse.find(k => k.id === id);
   if (!aktiv) return;
   $('#d-titel').textContent = aktiv.titel;
-  $('#d-info').textContent = [aktiv.untertitel, aktiv.datum, aktiv.uhrzeit, aktiv.preis ? euro(aktiv.preis) + ' pro Person' : ''].filter(Boolean).join(' · ');
+  const prod = aktiv.typ === 'produkt';
+  $('#d-art').textContent = prod ? 'Bestellung' : 'Anmeldung';
+  $('#l-anzahl').textContent = prod ? 'Anzahl' : 'Personen';
+  $('#d-info').textContent = [aktiv.untertitel, aktiv.datum, aktiv.uhrzeit, aktiv.preis ? euro(aktiv.preis) + (prod ? ' pro Box' : ' pro Person') : ''].filter(Boolean).join(' · ');
+  $('#senden').textContent = prod ? 'Verbindlich bestellen' : 'Verbindlich anmelden';
+  document.querySelector('textarea[name=nachricht]').placeholder = prod ? 'z. B. Lieferadresse oder Abholung, Geschenkwunsch, Fragen …' : 'z. B. Namen weiterer Teilnehmer, Fragen …';
   $('#personen').innerHTML = Array.from({ length: MAX_PERSONEN }, (_, i) => `<option>${i + 1}</option>`).join('');
-  $('#form').reset(); $('#form').style.display = ''; $('#danke-titel').textContent = 'Danke, deine Anmeldung ist da.'; $('#danke').style.display = 'none'; $('#fehler').style.display = 'none';
+  $('#form').reset(); $('#form').style.display = ''; $('#danke-titel').textContent = prod ? 'Danke, deine Bestellung ist da.' : 'Danke, deine Anmeldung ist da.'; $('#danke').style.display = 'none'; $('#fehler').style.display = 'none';
   summe();
   dlg.showModal();
 }
@@ -372,14 +380,17 @@ $('#form').addEventListener('submit', async e => {
   $('#fehler').style.display = 'none';
 
   const b = $('#senden'); b.disabled = true; b.innerHTML = '<span class="lade"></span> Wird gesendet …';
-  const k = aktiv, n = +d.personen || 1;
+  const k = aktiv, n = +d.personen || 1, prod = k.typ === 'produkt', knopf = prod ? 'Verbindlich bestellen' : 'Verbindlich anmelden';
   const betrag = k.preis ? euro(k.preis * n) + (n > 1 ? ` (${n} × ${euro(k.preis)})` : '') : 'wird noch bekannt gegeben';
   const kursName = k.titel + (k.untertitel ? ' – ' + k.untertitel : '');
-  const felder = {
+  const felder = prod ? {
+    Produkt: kursName, Vorname: d.vorname.trim(), Nachname: d.nachname.trim(),
+    'E-Mail': d.email.trim(), Telefon: d.telefon || '–', Anzahl: n, Betrag: betrag, Zahlungsart: d.zahlung, Nachricht: d.nachricht || '–'
+  } : {
     Kurs: kursName, Termin: `${k.datum}, ${k.uhrzeit}`, Vorname: d.vorname.trim(), Nachname: d.nachname.trim(),
     'E-Mail': d.email.trim(), Telefon: d.telefon || '–', Personen: n, Betrag: betrag, Zahlungsart: d.zahlung, Nachricht: d.nachricht || '–'
   };
-  const betreff = `Neue Anmeldung: ${k.titel} – ${d.vorname.trim()} ${d.nachname.trim()} (${n})`;
+  const betreff = `${prod ? 'Neue Bestellung' : 'Neue Anmeldung'}: ${k.titel} – ${d.vorname.trim()} ${d.nachname.trim()} (${n})`;
   const text = Object.entries(felder).map(([a, v]) => `${a}: ${v}`).join('\n');
   const mailto = `mailto:${ZIEL_MAIL}?subject=${encodeURIComponent(betreff)}&body=${encodeURIComponent(text)}`;
 
@@ -400,17 +411,17 @@ $('#form').addEventListener('submit', async e => {
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !(j.success === true || j.success === 'true')) throw new Error(j.message || '');
     f.style.display = 'none';
-    $('#danke-text').textContent = `Wir melden uns mit deiner Buchungsbestätigung bei ${d.email.trim()}.`;
+    $('#danke-text').textContent = `Wir melden uns mit deiner ${prod ? 'Bestellbestätigung' : 'Buchungsbestätigung'} bei ${d.email.trim()}.`;
     $('#danke').style.display = 'block';
   } catch (err) {
     console.log('[Anmeldung] Fehler:', err && err.message);
     const fe = $('#fehler');
-    fe.innerHTML = 'Die Anmeldung konnte gerade nicht gesendet werden. Bitte tippe gleich noch einmal auf „Verbindlich anmelden“.' +
+    fe.innerHTML = `Das konnte gerade nicht gesendet werden. Bitte tippe gleich noch einmal auf „${knopf}“.` +
       `<br><span style="font-size:13px">Klappt es weiterhin nicht, schreib uns kurz an <a href="${mailto}">${ZIEL_MAIL}</a>.</span>`;
     fe.style.display = 'block'; fe.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   } finally {
     clearTimeout(timer);
-    b.disabled = false; b.textContent = 'Verbindlich anmelden';
+    b.disabled = false; b.textContent = knopf;
   }
 });
 
