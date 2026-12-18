@@ -244,7 +244,7 @@
       <div class="zahlarten">
         <label class="zahlart"><input type="radio" name="zahlung" value="PayPal"><span>PayPal</span></label>
         <label class="zahlart"><input type="radio" name="zahlung" value="Überweisung"><span>Überweisung</span></label>
-        <label class="zahlart"><input type="radio" name="zahlung" value="Bar vor Ort"><span>Bar vor Ort</span></label>
+        <label class="zahlart"><input type="radio" name="zahlung" value="Bar vor Ort" id="z-bar"><span id="z-bar-t">Bar vor Ort</span></label>
       </div>
     </div>
 
@@ -284,7 +284,8 @@ const MAX_PERSONEN = 6;   // so viele Personen kann man pro Anmeldung auswählen
 const KURSE = [
   { id: 'BOX', typ: 'produkt', titel: 'MACH MAL Box', untertitel: 'Zitrone in Öl – Malset für zu Hause', datum: '', uhrzeit: '', ort: '', bild: 'bilder/machmal-box.jpg', preis: 35, ausgebucht: false,
     beschreibung: 'Alles für dein erstes Ölbild in einer Box – zum Selbermalen oder Verschenken.',
-    inhalt: 'Schritt-für-Schritt-Anleitung „Zitrone in Öl“\nFotovorlage und Farbvorlage\nMalplatte mit Vorzeichnung\n8 Ölfarben und 2 Pinsel\nPlexiglas-Palette, Rotfolie und Malmittel' },
+    inhalt: 'Schritt-für-Schritt-Anleitung „Zitrone in Öl“\nFotovorlage und Farbvorlage\nMalplatte mit Vorzeichnung\n8 Ölfarben und 2 Pinsel\nPlexiglas-Palette, Rotfolie und Malmittel',
+    zahlung: 'Du kannst per PayPal, per Überweisung oder bar bei Abholung bezahlen.\nWähle deine Präferenz einfach bei der Bestellung.' },
   { id: 'ZIT', titel: 'Zitrone in Öl', untertitel: '', datum: '', uhrzeit: '', ort: '', bild: 'bilder/zitrone-in-oel.jpg', preis: 0, ausgebucht: true,
     beschreibung: 'In zwei Stunden zum eigenen Ölbild: Tonwerte sehen, Flächen setzen, verblenden. Für Einsteiger.',
     inhalt: 'Tonwerte und Farbtöne richtig sehen\nFlächen statt Linien malen\nNass in nass verblenden\nAlle Materialien inklusive\nDein Bild nimmst du mit nach Hause' },
@@ -356,6 +357,7 @@ function oeffnen(id) {
   $('#l-anzahl').textContent = prod ? 'Anzahl' : 'Personen';
   $('#d-info').textContent = [aktiv.untertitel, aktiv.datum, aktiv.uhrzeit, aktiv.preis ? euro(aktiv.preis) + (prod ? ' pro Box' : ' pro Person') : ''].filter(Boolean).join(' · ');
   $('#senden').textContent = prod ? 'Verbindlich bestellen' : 'Verbindlich anmelden';
+  $('#z-bar').value = prod ? 'Bar bei Abholung' : 'Bar vor Ort'; $('#z-bar-t').textContent = prod ? 'Bar bei Abholung' : 'Bar vor Ort';
   document.querySelector('textarea[name=nachricht]').placeholder = prod ? 'z. B. Lieferadresse oder Abholung, Geschenkwunsch, Fragen …' : 'z. B. Namen weiterer Teilnehmer, Fragen …';
   $('#personen').innerHTML = Array.from({ length: MAX_PERSONEN }, (_, i) => `<option>${i + 1}</option>`).join('');
   $('#form').reset(); $('#form').style.display = ''; $('#danke-titel').textContent = prod ? 'Danke, deine Bestellung ist da.' : 'Danke, deine Anmeldung ist da.'; $('#danke').style.display = 'none'; $('#fehler').style.display = 'none';
