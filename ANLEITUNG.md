@@ -16,3 +16,7 @@ Seite: https://friedstudio.github.io/kurs/
 Bescheid geben, oder in `index.html` selbst ändern:
 - Kurs ausgebucht: `ausgebucht: true`
 - Neuer Kurs: einen Block kopieren und anpassen. Das Foto kommt in den Ordner `bilder`.
+
+## Anleitungsvideo
+- Seite für den QR-Code: https://friedstudio.github.io/kurs/video/
+- Video austauschen: `video/zitrone-in-oel.mp4` durch eine neue Datei mit gleichem Namen ersetzen (unter 100 MB, sonst nimmt GitHub sie nicht an).

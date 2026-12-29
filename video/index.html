@@ -13,10 +13,8 @@
   main { max-width: 720px; margin: 0 auto; padding: 40px 22px 60px; }
   h1 { font-size: clamp(28px, 6vw, 42px); line-height: 1.1; margin: 0 0 14px; color: #22398C; }
   p { color: #5A6072; font-size: 17px; line-height: 1.55; margin: 0 0 14px; }
-  /* VIDEO: Hier später den YouTube-Einbettungscode in .video einsetzen */
-  .video { position: relative; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; background: #22398C; color: #fff; display: flex; align-items: center; justify-content: center; margin: 26px 0; }
-  .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  .video span { font-weight: 700; font-size: 20px; padding: 20px; }
+  /* VIDEO: Datei liegt als zitrone-in-oel.mp4 in diesem Ordner */
+  .video { display: block; width: auto; height: auto; max-width: 100%; max-height: 82vh; aspect-ratio: 9 / 16; border-radius: 16px; background: #22398C; margin: 26px auto; }
   a { color: #22398C; }
 </style>
 </head>
@@ -25,7 +23,11 @@
 <main>
   <h1>Dein Anleitungsvideo</h1>
   <p>Hier zeigen wir dir Schritt für Schritt, wie dein Bild aus der MACH MAL Box entsteht.</p>
-  <div class="video"><span>Das Video ist bald da – schau in ein paar Tagen wieder vorbei.</span></div>
+  <video class="video" controls playsinline preload="metadata" poster="zitrone-in-oel.jpg" width="720" height="1280">
+    <source src="zitrone-in-oel.mp4" type="video/mp4">
+    Dein Browser kann das Video nicht abspielen. <a href="zitrone-in-oel.mp4">Video direkt öffnen</a>
+  </video>
+  <p>Zitrone in Öl · knapp 8 Minuten · ohne Ton. Halte das Video beim Malen einfach an, wenn du mehr Zeit brauchst.</p>
   <p>Fragen? Schreib uns an <a href="mailto:info@machmal.studio">info@machmal.studio</a></p>
 </main>
 </body>

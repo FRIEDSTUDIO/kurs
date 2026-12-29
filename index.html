@@ -39,6 +39,12 @@
   nav a { text-decoration: none; font-weight: 500; font-size: 15px; margin-left: 28px; }
   nav a:hover { color: var(--blau); }
 
+  /* ===== Sticker zum Anleitungsvideo ===== */
+  header.top { position: relative; }
+  .videosticker { position: absolute; right: max(24px, calc(50% - 330px)); top: 50%; width: 116px; height: 116px; border-radius: 50%; background: var(--lime); color: var(--blau); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; text-decoration: none; font-weight: 700; font-size: 13px; line-height: 1.15; transform: translateY(-50%) rotate(8deg); box-shadow: 0 6px 18px rgba(30,36,51,.18); transition: transform .15s; }
+  .videosticker:hover, .videosticker:focus-visible { transform: translateY(-50%) rotate(0) scale(1.05); }
+  @media (max-width: 760px) { .videosticker { right: 10px; width: 96px; height: 96px; font-size: 11px; } }
+
   /* ===== Hero ===== */
   .hero { background: var(--blau); color: var(--weiss); position: relative; overflow: hidden; }
   .hero .wrap { padding-top: 88px; padding-bottom: 96px; position: relative; z-index: 1; }
@@ -187,6 +193,7 @@
   <div class="wrap">
     <a class="marke" href="#"><img src="bilder/logo-machmal.jpg" alt="mach mal"></a>
   </div>
+  <a class="videosticker" href="video/"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg><span>zum<br>Anleitungs-<br>video</span></a>
 </header>
 
 <section class="kurse" id="kurse">
